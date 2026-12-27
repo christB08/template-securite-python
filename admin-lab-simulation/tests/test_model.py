@@ -74,6 +74,44 @@ class LabTests(unittest.TestCase):
         self.lab.execute("back")
         self.assertIsNone(self.lab.selected)
 
+    def test_invalid_arguments(self):
+        self.select()
+        for line in (
+            "help extra",
+            "sessions extra",
+            "ipconfig extra",
+            "upload",
+            "download a b",
+            "interact",
+            "connect agent9",
+            "quit now",
+        ):
+            with self.subTest(line=line), self.assertRaises(CommandError):
+                self.lab.execute(line)
+
+    def test_unknown_virtual_file(self):
+        self.select()
+        before = self.lab.server_files.copy()
+        with self.assertRaises(CommandError):
+            self.lab.execute("download missing.txt")
+        self.assertEqual(self.lab.server_files, before)
+
+    def test_independent_labs(self):
+        self.select()
+        self.lab.execute("upload example.txt")
+        another = Lab()
+        self.assertNotIn("example.txt", another.sessions["agent1"].files)
+
+    def test_whitespace_and_case(self):
+        self.assertEqual(self.lab.execute("  "), "")
+        self.assertIn("Linux", self.lab.execute("  SESSIONS  "))
+        self.assertIn("agent2", self.lab.execute("INTERACT agent2"))
+        self.assertIn("192.0.2.11", self.lab.execute("ipconfig"))
+
+    def test_missing_search(self):
+        self.select()
+        self.assertEqual(self.lab.execute("search missing"), "Aucun résultat")
+
 
 if __name__ == "__main__":
     unittest.main()

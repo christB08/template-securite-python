@@ -81,8 +81,11 @@ class Lab:
         if not parts:
             return ""
         command, *args = parts
+        command = command.casefold()
         if command not in COMMANDS:
             raise CommandError("Commande inconnue ; tapez help.")
+        if command in {"help", "sessions", "back", "quit", "ipconfig"} and args:
+            raise CommandError(f"Usage : {command}")
         if command == "help":
             return "\n".join(f"{key:18} {value}" for key, value in COMMANDS.items())
         if command == "sessions":

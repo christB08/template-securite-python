@@ -9,6 +9,7 @@ les adresses appartiennent à une plage réservée à la documentation.
 ## Démarrer
 
 Python 3.12 ou plus récent. Aucun paquet tiers n'est nécessaire pour exécuter le prototype.
+Se placer dans le dossier `admin-lab-simulation` pour les commandes ci-dessous.
 
 Linux / macOS :
 
@@ -24,8 +25,13 @@ Ou, avec Poetry installé :
     poetry install
     poetry run admin-lab
     poetry run pytest
-    poetry run pre-commit install
-    poetry run pre-commit run --all-files
+Depuis la racine du dépôt partagé, pour lancer les contrôles du lab
+sans remplacer la configuration des anciens TP :
+
+    poetry -C admin-lab-simulation run pre-commit run --config .pre-commit-config.yaml --all-files
+
+Le workflow GitHub Actions `Offline lab tests` vérifie le simulateur
+sur Windows et Ubuntu avec Python 3.12. Il ne lance pas les anciens TP.
 
 Tests sans dépendances : sous Linux/macOS, lancer :
 

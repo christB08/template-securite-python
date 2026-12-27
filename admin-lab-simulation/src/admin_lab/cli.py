@@ -23,7 +23,7 @@ def main() -> None:
                 logger.info("%s", response)
         except CommandError as exc:
             logger.warning("Erreur : %s", exc)
-        if line.strip() == "quit":
+        if line.strip().casefold() == "quit":
             break
 
 
