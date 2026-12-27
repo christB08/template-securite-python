@@ -1,0 +1,28 @@
+[tool.poetry]
+name = "admin-lab-simulation"
+version = "0.1.0"
+description = "Simulation pédagogique hors ligne de sessions d'administration"
+authors = ["Équipe du projet"]
+packages = [{include = "admin_lab", from = "src"}]
+
+[tool.poetry.dependencies]
+python = ">=3.12,<4.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3"
+pre-commit = "^4.0"
+ruff = "^0.11"
+
+[tool.poetry.scripts]
+admin-lab = "admin_lab.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[build-system]
+requires = ["poetry-core>=1.9"]
+build-backend = "poetry.core.masonry.api"

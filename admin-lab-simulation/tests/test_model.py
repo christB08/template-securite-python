@@ -1,0 +1,79 @@
+import unittest
+
+from admin_lab.model import CommandError, Lab
+
+
+class LabTests(unittest.TestCase):
+    def setUp(self):
+        self.lab = Lab()
+
+    def select(self):
+        self.lab.execute("interact agent1")
+
+    def test_sessions(self):
+        result = self.lab.execute("sessions")
+        self.assertIn("Linux", result)
+        self.assertIn("Windows", result)
+
+    def test_select_disconnect_reconnect(self):
+        self.select()
+        self.assertEqual(self.lab.prompt, "lab agent1 > ")
+        self.lab.execute("disconnect agent1")
+        self.assertIsNone(self.lab.selected)
+        with self.assertRaises(CommandError):
+            self.select()
+        self.lab.execute("connect agent1")
+        self.select()
+        self.assertEqual(self.lab.selected, "agent1")
+
+    def test_unknown_command(self):
+        with self.assertRaises(CommandError):
+            self.lab.execute("notacommand")
+
+    def test_requires_selection(self):
+        with self.assertRaises(CommandError):
+            self.lab.execute("ipconfig")
+
+    def test_virtual_transfer(self):
+        self.select()
+        self.lab.execute("download demo.txt")
+        self.assertIn("demo.txt", self.lab.server_files)
+        self.lab.execute("upload example.txt")
+        self.assertIn("example.txt", self.lab.sessions["agent1"].files)
+        self.assertNotIn("example.txt", self.lab.sessions["agent2"].files)
+
+    def test_no_real_paths(self):
+        self.select()
+        with self.assertRaises(CommandError):
+            self.lab.execute("download /etc/shadow")
+
+    def test_search(self):
+        self.select()
+        self.assertEqual(self.lab.execute("search DEMO"), "demo.txt")
+
+    def test_sensitive_features_are_simulated(self):
+        self.select()
+        for name in (
+            "shell",
+            "screenshot",
+            "hashdump",
+            "keylogger",
+            "webcam_snapshot",
+            "webcam_stream",
+            "record_audio",
+        ):
+            self.assertIn("SIMULATION", self.lab.execute(name))
+        with self.assertRaises(CommandError):
+            self.lab.execute("shell arbitrary-command")
+
+    def test_help(self):
+        self.assertIn("sessions", self.lab.execute("help"))
+
+    def test_back(self):
+        self.select()
+        self.lab.execute("back")
+        self.assertIsNone(self.lab.selected)
+
+
+if __name__ == "__main__":
+    unittest.main()
