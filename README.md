@@ -1,157 +1,69 @@
-# TP1 — IDS/IPS en Python avec Scapy
+# Lab d'administration — simulation pédagogique
 
-## Présentation du projet
+Prototype **hors ligne** en Python. Il reproduit les interactions d'une console de lab
+avec deux sessions fictives. Il ne contient pas de client distant, ne reçoit aucun
+agent réel, n'exécute pas de commandes système, ne collecte pas de données et n'ouvre
+aucune caméra ni aucun microphone. Les fichiers sont des chaînes en mémoire ;
+les adresses appartiennent à une plage réservée à la documentation.
 
-Ce projet a été réalisé dans le cadre du TP1 de sécurité réseau.
+## Démarrer
 
-L'objectif est de développer un outil d'analyse de trafic réseau en Python, utilisant la bibliothèque **Scapy**, afin d'identifier les protocoles présents dans une capture PCAP et de détecter plusieurs comportements suspects.
+Python 3.12 ou plus récent. Aucun paquet tiers n'est nécessaire pour exécuter le prototype.
+Se placer à la racine du projet pour les commandes ci-dessous.
 
-L'outil fonctionne hors ligne à partir d'un fichier PCAP et génère un rapport JSON contenant les résultats de l'analyse.
+Linux / macOS :
 
-## Fonctionnalités
+    PYTHONPATH=src python3 -m admin_lab.cli
 
-### 1. Analyse des protocoles réseau
+Windows PowerShell :
 
-L'application identifie et comptabilise les paquets associés aux protocoles suivants :
+    $env:PYTHONPATH = "src"
+    python -m admin_lab.cli
 
-- Ethernet
-- ARP
-- IP
-- TCP
-- UDP
-- ICMP
-- DNS
-- HTTP
+Ou, avec Poetry installé :
 
-Un même paquet peut être comptabilisé dans plusieurs protocoles selon les couches réseau qu'il contient.
+    poetry install
+    poetry run admin-lab
+    poetry run pytest
+Depuis la racine du projet (dans un dépôt Git) :
 
-### 2. Détection des attaques
+    poetry run pre-commit install
+    poetry run pre-commit run --all-files
 
-**ARP Spoofing**
+Tests sans dépendances : sous Linux/macOS, lancer :
 
-Identification des conflits d'association IP/MAC dans les réponses ARP. Lorsqu'une même adresse IP est annoncée par plusieurs adresses MAC, l'outil utilise une heuristique basée sur le nombre de réponses ARP pour sélectionner une adresse MAC suspecte.
+    PYTHONPATH=src python3 -m unittest discover -s tests -v
 
-**Scan de ports SYN**
+Sous PowerShell, définir PYTHONPATH comme ci-dessus et lancer :
 
-Analyse des paquets TCP SYN pour identifier une source qui tente de contacter plusieurs ports de destination distincts.
+    python -m unittest discover -s tests -v
 
-**Injection SQL**
+## Architecture
 
-Analyse des requêtes HTTP afin de rechercher des motifs caractéristiques d'injections SQL, notamment `OR 1=1` et `UNION SELECT`.
+- model.py : état des sessions, validation des commandes, données fictives.
+- cli.py : interface textuelle, exceptions et logging.
+- tests/ : tests de comportement avec unittest, compatibles pytest.
 
-### 3. Extraction du flag
+## Démonstration vidéo (à réaliser par l'équipe)
 
-L'outil recherche un flag au format `ESGI{...}` dans les paramètres des requêtes HTTP de la capture.
+Montrer le démarrage, help, sessions, interact agent1, ipconfig,
+search demo, download demo.txt, upload example.txt, puis back et
+interact agent2. Montrer un échec avec une commande inconnue,
+disconnect agent2, interact agent2 (refus), connect agent2.
 
-### 4. Génération du rapport
+Les commandes sensibles affichent uniquement des scénarios fictifs :
+shell, hashdump, keylogger, screenshot, webcam_snapshot, webcam_stream,
+record_audio. Les présenter explicitement comme des simulations.
+Terminer avec l'exécution des tests.
 
-L'analyse produit un fichier JSON contenant :
+## Écart par rapport au cahier des charges
 
-- Les statistiques des protocoles.
-- Les attaques détectées.
-- Les adresses IP ou MAC des attaquants présumés.
-- Le flag extrait de la capture.
-
-## Technologies utilisées
-
-- Python
-- Scapy
-- Poetry
-- Git
-- Pre-commit
-- Ruff
-
-## Installation
-
-### Prérequis
-
-- Python compatible avec la version indiquée dans `pyproject.toml`
-- Poetry
-- Un terminal Linux ou WSL
-
-### Étapes
-
-Cloner le dépôt :
-
-```bash
-git clone <URL_DU_DEPOT>
-cd <DOSSIER_DU_PROJET>
-```
-
-Installer les dépendances :
-
-```bash
-poetry install
-```
-
-## Utilisation
-
-Lancer l'analyse d'un fichier PCAP :
-
-```bash
-poetry run tp1 --pcap capture.pcap --out report.json
-```
-
-**Arguments :**
-
-| Argument | Description |
-|---|---|
-| `--pcap` | Chemin du fichier PCAP à analyser |
-| `--out` | Chemin du fichier JSON à générer |
-
-L'analyse fonctionne hors ligne et ne nécessite pas de connexion réseau.
-
-## Exemple de rapport JSON
-
-```json
-{
-  "protocols": {
-    "TCP": 95,
-    "UDP": 12,
-    "ARP": 20,
-    "ICMP": 16,
-    "Ethernet": 143,
-    "IP": 123,
-    "DNS": 12,
-    "HTTP": 13
-  },
-  "attacks": [
-    {
-      "type": "arp_spoofing",
-      "attacker": "02:34:5b:f0:b3:a8"
-    },
-    {
-      "type": "port_scan",
-      "attacker": "192.168.213.66"
-    },
-    {
-      "type": "sql_injection",
-      "attacker": "192.168.213.77"
-    }
-  ],
-  "flag": "ESGI{exemple}"
-}
-```
-
-Les résultats dépendent du contenu du fichier PCAP analysé.
-
-## Organisation du projet
-
-Le code principal se trouve dans le répertoire `src/tp1/`.
-
-- `main.py` : point d'entrée de l'application et gestion des arguments.
-- `utils/capture.py` : lecture des PCAP, analyse des protocoles et détection des attaques.
-- `utils/report.py` : génération du rapport JSON.
-- `utils/config.py` : configuration de la journalisation.
-
-## Limites
-
-La détection ARP repose sur une heuristique : la MAC qui émet le plus de réponses pour une IP en conflit n'est pas nécessairement l'attaquant dans toutes les situations.
-
-La détection SQLi repose sur des motifs connus et ne garantit pas l'identification de toutes les variantes d'injection SQL.
-
-L'outil est destiné à l'analyse pédagogique de captures réseau et ne constitue pas un système de prévention en temps réel.
-
-## Auteur
-
-Projet réalisé dans le cadre du TP1 de cybersécurité — ESGI.
+Ce prototype ne satisfait pas les exigences de communication TCP/TLS entre
+machines, de concurrence réelle, de transfert de fichiers réels ou de
+surveillance. La gestion des sessions et des déconnexions est locale et
+simulée. Aucun contournement de protections n'est implémenté.
+La compatibilité de l'exécution sur Windows et Linux doit être validée sur
+les machines de l'équipe ; le code ne dépend que de la bibliothèque standard.
+Le verrou Poetry n'est pas fourni tant que les dépendances de développement
+n'ont pas été résolues. Le fichier pre-commit est à vérifier dans le dépôt
+de l'équipe. Ne pas présenter la vidéo de simulation comme preuve d'un RAT réel.
