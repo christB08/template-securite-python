@@ -113,3 +113,28 @@ Depuis la racine du projet, avec Docker installé :
 Le conteneur est non privilégié et génère uniquement la vue HTML par défaut.
 Aucun port, montage de fichiers ni réseau hôte n'est nécessaire.
 La console de simulation reste disponible localement via Poetry.
+
+## Médias de démonstration
+
+    poetry run lab-media
+
+Cette commande indépendante crée un dossier neuf demo-media contenant :
+- screen-demo.png : illustration d'un écran fictif, marquée DEMO ;
+- camera-test-pattern.png : mire synthétique, marquée DEMO ;
+- audio-test-tone.wav : signal de calibration synthétique d'une seconde.
+
+Les images et le son sont générés mathématiquement, sans capture d'écran,
+ouverture de caméra, enregistrement du microphone, ni transfert sur le réseau.
+Le générateur n'est pas relié à la console ni à l'expérience TLS.
+Pour une seconde exécution, choisir un dossier neuf :
+
+    poetry run lab-media --output demo-media-2
+
+Des exemples pré-générés peuvent être présents dans media-examples dans
+l'archive de livraison. Ils ne constituent pas des captures réelles.
+
+## Vidéo de présentation
+
+Ajouter video-demo.mp4 à la racine de l'archive après décompression, puis
+recompresser son contenu en conservant les fichiers cachés, notamment .git.
+Présenter explicitement les données et médias comme fictifs.

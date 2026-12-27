@@ -6,3 +6,5 @@ __pycache__/
 dist/
 *.log
 lab-report.html
+demo-media/
+media-examples/

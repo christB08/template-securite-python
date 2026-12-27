@@ -1,6 +1,6 @@
 [project]
 name = "admin-lab-simulation"
-version = "0.3.0"
+version = "0.4.0"
 description = "Simulation pédagogique hors ligne et démonstration TLS locale"
 authors = [{name = "Équipe du projet"}]
 requires-python = ">=3.12,<4.0"
@@ -11,6 +11,7 @@ dependencies = ["cryptography>=45,<51"]
 admin-lab = "admin_lab.cli:main"
 tls-demo = "admin_lab.tls_demo:main"
 lab-report = "admin_lab.report:main"
+lab-media = "admin_lab.media_demo:main"
 
 [tool.poetry]
 packages = [{include = "admin_lab", from = "src"}]
