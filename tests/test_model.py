@@ -115,3 +115,26 @@ class LabTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_virtual_transfer_keeps_original_after_copy():
+    lab = Lab()
+    lab.execute("interact agent1")
+    original = lab.sessions["agent1"].files["demo.txt"]
+    lab.execute("download demo.txt")
+    assert lab.sessions["agent1"].files["demo.txt"] == original
+    assert lab.server_files["demo.txt"] == original
+
+
+def test_rejected_operation_has_no_side_effect():
+    lab = Lab()
+    lab.execute("interact agent1")
+    snapshot = lab.sessions["agent1"].files.copy()
+    for command in ("upload ../private", "download missing", "shell extra"):
+        try:
+            lab.execute(command)
+        except CommandError:
+            pass
+        else:
+            raise AssertionError("Invalid command accepted")
+    assert lab.sessions["agent1"].files == snapshot

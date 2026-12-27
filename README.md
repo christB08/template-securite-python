@@ -93,3 +93,23 @@ alternatives relève du professeur.
 Pour la vidéo : afficher les commandes de démonstration, l'erreur attendue,
 l'échange TLS et les résultats de pytest sur les deux systèmes. Présenter les
 simulations comme telles.
+
+## Tableau de bord HTML (hors ligne)
+
+    poetry run lab-report > lab-report.html
+
+Ouvrir lab-report.html dans un navigateur. Les cartes résument les deux
+sessions et les listes de fichiers fictifs. Les détails sont dépliables.
+Il s'agit d'une vue statique en lecture seule d'un nouvel état fictif, pas
+d'une console Web ni d'une connexion avec des agents distants.
+
+## Conteneur Docker
+
+Depuis la racine du projet, avec Docker installé :
+
+    docker build -t admin-lab-demo .
+    docker run --rm --network none --read-only --cap-drop ALL admin-lab-demo > lab-report.html
+
+Le conteneur est non privilégié et génère uniquement la vue HTML par défaut.
+Aucun port, montage de fichiers ni réseau hôte n'est nécessaire.
+La console de simulation reste disponible localement via Poetry.
