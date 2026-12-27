@@ -1,20 +1,23 @@
-[tool.poetry]
+[project]
 name = "admin-lab-simulation"
-version = "0.1.0"
-description = "Simulation pédagogique hors ligne de sessions d'administration"
-authors = ["Équipe du projet"]
-packages = [{include = "admin_lab", from = "src"}]
+version = "0.2.0"
+description = "Simulation pédagogique hors ligne et démonstration TLS locale"
+authors = [{name = "Équipe du projet"}]
+requires-python = ">=3.12,<4.0"
+readme = "README.md"
+dependencies = ["cryptography>=45,<51"]
 
-[tool.poetry.dependencies]
-python = ">=3.12,<4.0"
+[project.scripts]
+admin-lab = "admin_lab.cli:main"
+tls-demo = "admin_lab.tls_demo:main"
+
+[tool.poetry]
+packages = [{include = "admin_lab", from = "src"}]
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3"
 pre-commit = "^4.0"
 ruff = "^0.11"
-
-[tool.poetry.scripts]
-admin-lab = "admin_lab.cli:main"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -24,5 +27,5 @@ testpaths = ["tests"]
 line-length = 100
 
 [build-system]
-requires = ["poetry-core>=1.9"]
+requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"

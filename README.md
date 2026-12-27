@@ -1,69 +1,95 @@
-# Lab d'administration — simulation pédagogique
+# Lab d'administration : simulation et expérience TLS
 
-Prototype **hors ligne** en Python. Il reproduit les interactions d'une console de lab
-avec deux sessions fictives. Il ne contient pas de client distant, ne reçoit aucun
-agent réel, n'exécute pas de commandes système, ne collecte pas de données et n'ouvre
-aucune caméra ni aucun microphone. Les fichiers sont des chaînes en mémoire ;
-les adresses appartiennent à une plage réservée à la documentation.
+Projet pédagogique Python. Il se compose de deux exercices indépendants :
 
-## Démarrer
+1. Une console hors ligne avec deux sessions fictives et des commandes simulées.
+2. Une expérience TCP/TLS réelle sur la boucle locale, qui échange un message fixe
+   et son accusé de réception. Elle n'est pas reliée aux commandes de la console.
 
-Python 3.12 ou plus récent. Aucun paquet tiers n'est nécessaire pour exécuter le prototype.
-Se placer à la racine du projet pour les commandes ci-dessous.
+Aucune commande réseau n'est exécutée sur une machine distante. Aucun accès aux
+fichiers du système, aux mots de passe, aux périphériques audio ou vidéo ou aux
+frappes clavier n'est effectué par le simulateur. Les fichiers sont représentés
+en mémoire et les adresses fictives appartiennent au bloc de documentation.
 
-Linux / macOS :
+## Prérequis et installation
 
-    PYTHONPATH=src python3 -m admin_lab.cli
-
-Windows PowerShell :
-
-    $env:PYTHONPATH = "src"
-    python -m admin_lab.cli
-
-Ou, avec Poetry installé :
+Python 3.12 ou 3.13, Poetry 2 et Git. Depuis la racine du projet :
 
     poetry install
-    poetry run admin-lab
-    poetry run pytest
-Depuis la racine du projet (dans un dépôt Git) :
+    poetry check --lock
+    poetry run pytest -q
 
+Les dépendances sont verrouillées dans poetry.lock. La console seule ne requiert
+aucune dépendance externe ; l'expérience TLS emploie cryptography pour générer
+un certificat local éphémère.
+
+## Démonstration 1 : console de simulation
+
+    poetry run admin-lab
+
+Exemple de séquence à taper :
+
+    help
+    sessions
+    interact agent1
+    ipconfig
+    search demo
+    download demo.txt
+    upload example.txt
+    back
+    interact agent2
+    disconnect agent2
+    interact agent2
+    connect agent2
+    quit
+
+L'interaction après la déconnexion est refusée, et les données de chaque
+session restent distinctes. Les transferts s'effectuent exclusivement en mémoire.
+
+Alternatives aux fonctionnalités sensibles : les commandes shell, screenshot,
+hashdump, keylogger, webcam_snapshot, webcam_stream et record_audio affichent
+des résultats fictifs prédéfinis et clairement identifiés. Ne pas les présenter
+comme des observations réelles.
+
+## Démonstration 2 : TCP/TLS
+
+    poetry run tls-demo
+
+L'exercice crée un certificat éphémère localhost et démarre un service
+temporaire sur 127.0.0.1 (port choisi par le système). Un client vérifie le
+certificat et le nom localhost, envoie le message fixe LAB-HELLO/1 et reçoit
+LAB-ACK/1. La version TLS négociée est affichée. La connexion et le service
+sont fermés à l'issue de cet échange ; les fichiers temporaires sont supprimés.
+Le service n'est jamais exposé à un réseau externe. Aucun autre message ni
+aucune commande de la console ne sont acceptés par cet exercice.
+
+## Qualité et tests
+
+    poetry run pytest -v
+    poetry run ruff check src tests
+    poetry run ruff format --check src tests
     poetry run pre-commit install
     poetry run pre-commit run --all-files
 
-Tests sans dépendances : sous Linux/macOS, lancer :
+Les deux dernières commandes nécessitent un dépôt Git.
+Le workflow GitHub Actions vérifie Windows et Ubuntu avec Python 3.12 et 3.13.
 
-    PYTHONPATH=src python3 -m unittest discover -s tests -v
+## Structure
 
-Sous PowerShell, définir PYTHONPATH comme ci-dessus et lancer :
+- src/admin_lab/model.py : sessions et validation des commandes simulées.
+- src/admin_lab/cli.py : interface et journalisation.
+- src/admin_lab/tls_demo.py : expérience TLS indépendante.
+- tests/ : tests unitaires et test de l'échange TLS local.
 
-    python -m unittest discover -s tests -v
+## Écarts et vidéo
 
-## Architecture
+Le projet ne constitue pas un RAT : aucun client distant ne peut exécuter des
+ordres du serveur. L'expérience réseau isole le principe du chiffrement et la
+console modélise les sessions, sans connexion entre ces deux exercices. Les
+opérations de collecte et la concurrence d'agents réels ne sont pas
+implémentées, ni le contournement de protections. L'acceptation de ces
+alternatives relève du professeur.
 
-- model.py : état des sessions, validation des commandes, données fictives.
-- cli.py : interface textuelle, exceptions et logging.
-- tests/ : tests de comportement avec unittest, compatibles pytest.
-
-## Démonstration vidéo (à réaliser par l'équipe)
-
-Montrer le démarrage, help, sessions, interact agent1, ipconfig,
-search demo, download demo.txt, upload example.txt, puis back et
-interact agent2. Montrer un échec avec une commande inconnue,
-disconnect agent2, interact agent2 (refus), connect agent2.
-
-Les commandes sensibles affichent uniquement des scénarios fictifs :
-shell, hashdump, keylogger, screenshot, webcam_snapshot, webcam_stream,
-record_audio. Les présenter explicitement comme des simulations.
-Terminer avec l'exécution des tests.
-
-## Écart par rapport au cahier des charges
-
-Ce prototype ne satisfait pas les exigences de communication TCP/TLS entre
-machines, de concurrence réelle, de transfert de fichiers réels ou de
-surveillance. La gestion des sessions et des déconnexions est locale et
-simulée. Aucun contournement de protections n'est implémenté.
-La compatibilité de l'exécution sur Windows et Linux doit être validée sur
-les machines de l'équipe ; le code ne dépend que de la bibliothèque standard.
-Le verrou Poetry n'est pas fourni tant que les dépendances de développement
-n'ont pas été résolues. Le fichier pre-commit est à vérifier dans le dépôt
-de l'équipe. Ne pas présenter la vidéo de simulation comme preuve d'un RAT réel.
+Pour la vidéo : afficher les commandes de démonstration, l'erreur attendue,
+l'échange TLS et les résultats de pytest sur les deux systèmes. Présenter les
+simulations comme telles.
